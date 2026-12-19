@@ -33,6 +33,7 @@ async function render(action) {
     query = applyFiltering(query, state, action);
     query = applySorting(query, action);
     query = applyPagination(query, state, action);
+
     table.container.setAttribute('aria-busy', 'true');
     retryButton.hidden = true;
 
@@ -54,7 +55,7 @@ async function render(action) {
         let records = await api.getRecords(query, action?.name === 'retry');
         if (request !== requestNumber) return;
 
-        // После обновления данных на сервере посленей страницы может уже не быть.
+        // Запрашиваем первую страницу, потому что после обновления данных посленей страницы уже может не быть.
         if (query.page > 1 && (query.page - 1) * query.limit >= records.total) {
             query = { ...query, page: 1 };
             records = await api.getRecords(query, true);
